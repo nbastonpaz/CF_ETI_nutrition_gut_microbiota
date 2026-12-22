@@ -2151,14 +2151,30 @@ auto_paired_test_z_safe <- function(df,
 ```
 
 ### Perform the statistical test
-#### Weight
+
+#### Weight kg
+```{r Execute stats function kilos, echo=TRUE, results='show', message=FALSE, warning=FALSE}
+res_weight_kg <- auto_paired_test_z(df_z, value_col = "Weight")
+```
+
+##### Weight z-scores
 ```{r Execute stats function Z-scores, echo=TRUE, results='show', message=FALSE, warning=FALSE}
 res_z_wt  <- auto_paired_test_z(df_z, value_col = "SD_z_score_weight_2010")
 ```
 
-#### Height
+#### Height cm
+```{r Execute stats function cm, echo=TRUE, results='show', message=FALSE, warning=FALSE}
+res_height_cm <- auto_paired_test_z(df_z, value_col = "Height")
+```
+
+#### Height z-score
 ```{r Execute stats function Z-scores, echo=TRUE, results='show', message=FALSE, warning=FALSE}
 res_z_ht  <- auto_paired_test_z(df_z, value_col = "SD_z_score_height_2010")
+```
+
+#### BMI kg/m2
+```{r Execute stats function kgm2, echo=TRUE, results='show', message=FALSE, warning=FALSE}
+res_bmi_kgm2 <- auto_paired_test_z(df_z, value_col = "BMI")
 ```
 
 #### BMI z-score
@@ -2511,12 +2527,15 @@ ggplot2::ggsave(
   )
 }
 
+row_weight_kg <- .build_row_z(df_z, "Weight", res_weight_kg)
+row_height_cm <- .build_row_z(df_z, "Height", res_height_cm)
+row_bmi_kgm2 <- .build_row_z(df_z, "BMI", res_bmi_kgm2)
 row_z_wt  <- .build_row_z(df_z, "SD_z_score_weight_2010",             res_z_wt)
 row_z_ht  <- .build_row_z(df_z, "SD_z_score_height_2010",             res_z_ht)
 row_z_bmi <- .build_row_z(df_z, "SD_z_score_BMI_Carrascosa2010",      res_z_bmi,
                           fisher_tab = table_bmiz, cutoff = cutoff_z)
 
-z_scores_stats <- dplyr::bind_rows(row_z_wt, row_z_ht, row_z_bmi)
+z_scores_stats <- dplyr::bind_rows(row_weight_kg, row_z_wt, row_height_cm, row_z_ht, row_bmi_kgm2, row_z_bmi)
 
 z_scores_stats$p_fdr <- p.adjust(z_scores_stats$p_value, method = "BH")
 
@@ -2673,12 +2692,22 @@ auto_paired_test_bio_safe <- function(df,
 ```
 
 ### Perform statistical test
+#### Fat mass kg
+```{r Execute stats function bio, echo=TRUE, results='show', message=FALSE, warning=FALSE}
+res_fatmass_kg <- auto_paired_test_bio(df_bio, value_col = "fat_mass")
+```
+
 #### Fat mass percentage
 ```{r Execute stats function bio, echo=TRUE, results='show', message=FALSE, warning=FALSE}
 res_fatmass <- auto_paired_test_bio(df_bio, value_col = "fat_mass_perc")
 ```
 
-#### Lean mass percentage
+#### Fat-free mass kg
+```{r Execute stats function bio, echo=TRUE, results='show', message=FALSE, warning=FALSE}
+res_leanmass_kg <- auto_paired_test_bio(df_bio, value_col = "total_lean_mass")
+```
+
+#### Fat-free mass percentage
 ```{r Execute stats function bio, echo=TRUE, results='show', message=FALSE, warning=FALSE}
 res_leanmass <- auto_paired_test_bio(df_bio, value_col = "lean_mass_perc")
 ```
@@ -2686,6 +2715,11 @@ res_leanmass <- auto_paired_test_bio(df_bio, value_col = "lean_mass_perc")
 #### Fat mass index (kg/m2)
 ```{r Execute stats function bio, echo=TRUE, results='show', message=FALSE, warning=FALSE}
 res_fatmassindex <- auto_paired_test_bio(df_bio, value_col = "fat_mass_index_kgm2")
+```
+
+#### Fat-free mass index (kg/m2)
+```{r Execute stats function bio, echo=TRUE, results='show', message=FALSE, warning=FALSE}
+res_leanmassindex <- auto_paired_test_bio(df_bio, value_col = "lean_mass_index_kgm2")
 ```
 
 #### Phase angle
@@ -2800,13 +2834,16 @@ ggsave(here("results","bioimpedance_panel.svg"), panel_bio, width = 10, height =
 }
 
 row_fatmass <- .build_row_bio(df_bio, "fat_mass_perc", res_fatmass)
+row_fatmass_kg <- .build_row_bio(df_bio, "fat_mass", res_fatmass_kg)
 row_leanmass <- .build_row_bio(df_bio, "lean_mass_perc", res_leanmass)
+row_leanmass_kg <- .build_row_bio(df_bio, "total_lean_mass", res_leanmass_kg)
 row_fatmassindex <- .build_row_bio(df_bio, "fat_mass_index_kgm2", res_fatmassindex)
+row_leanmassindex <- .build_row_bio(df_bio, "lean_mass_index_kgm2", res_leanmassindex)
 row_phaseangle <- .build_row_bio(df_bio, "phase_angle", res_phaseangle)
 row_bodycellmass <- .build_row_bio(df_bio, "body_cell_mass_perc", res_bodycellmass)
 row_totalbodywater <- .build_row_bio(df_bio, "total_body_water_perc", res_totalbodywater)
 
-bio_stats <- dplyr::bind_rows(row_fatmass, row_leanmass, row_fatmassindex, row_phaseangle, row_bodycellmass, row_totalbodywater)
+bio_stats <- dplyr::bind_rows(row_fatmass, row_fatmass_kg, row_fatmassindex, row_leanmass, row_leanmass_kg, row_leanmassindex, row_phaseangle, row_bodycellmass, row_totalbodywater)
 
 bio_stats$p_fdr <- p.adjust(bio_stats$p_value, method = "BH")
 
@@ -2986,6 +3023,24 @@ auto_paired_test_day_safe <- function(df,
 #### Ingestion kcal/day
 ```{r Execute stats function day, echo=TRUE, results='show', message=FALSE, warning=FALSE}
 res_ingestion_kcalday <- auto_paired_test_day(df_day, value_col = "Ingestion_kcalday")
+```
+
+#### TDEE
+```{r Execute stats function diet, echo=TRUE, results='show', message=FALSE, warning=FALSE}
+res_TDEE_kcal <- auto_paired_test_diet(df_diet, value_col = "TDEE_kcal")
+```
+
+#### Energy adequacy and weight-adjusted protein intake
+```{r Stats energy and protein adequacy, echo=TRUE, results='show', message=FALSE, warning=FALSE}
+res_energy_adequacy <- auto_paired_test_diet(
+  df_diet,
+  value_col = "energy_adequacy_perc"
+)
+
+res_protein_kg <- auto_paired_test_diet(
+  df_diet,
+  value_col = "protein_g_kg_day"
+)
 ```
 
 #### Fat g/day
@@ -3358,39 +3413,50 @@ ggsave(here("results", "3day_forest_plus_bubbles.svg"),
   )
 }
 
-row_ingestion_kcalday <- .build_row_day(df_day, "Ingestion_kcalday", res_ingestion_kcalday)
+row_ingestion_kcalday <- .build_row_diet(df_diet, "Ingestion_kcalday", res_ingestion_kcalday)
+row_BMR_kcal <- .build_row_diet(df_diet, "BMR_kcal", res_BMR_kcal)
+row_TDEE_kcal <- .build_row_diet(df_diet, "TDEE_kcal", res_TDEE_kcal)
+row_energy_adequacy <- .build_row_diet(df_diet, "energy_adequacy_perc", res_energy_adequacy)
+row_protein_kg <- .build_row_diet(df_diet, "protein_g_kg_day", res_protein_kg)
 
-row_fat_gday <- .build_row_day(df_day, "Fat_gday", res_fat_gday)
-#row_perc_fat <- .build_row_day(df_day, "Perc_fat", res_perc_fat)
+row_fat_gday <- .build_row_diet(df_diet, "Fat_gday", res_fat_gday)
+row_perc_fat <- .build_row_diet(df_diet, "Perc_fat", res_perc_fat)
 
-row_protein_gday <- .build_row_day(df_day, "Protein_gday", res_protein_gday)
-#row_perc_protein <- .build_row_day(df_day, "Perc_protein", res_perc_protein)
+row_protein_gday <- .build_row_diet(df_diet, "Protein_gday", res_protein_gday)
+row_perc_protein <- .build_row_diet(df_diet, "Perc_protein", res_perc_protein)
 
-row_CH_gday <- .build_row_day(df_day, "CH_gday", res_CH_gday)
-#row_perc_CH <- .build_row_day(df_day, "Perc_CH", res_perc_CH)
+row_CH_gday <- .build_row_diet(df_diet, "CH_gday", res_CH_gday)
+row_perc_CH <- .build_row_diet(df_diet, "Perc_CH", res_perc_CH)
 
-row_fiber_gday <- .build_row_day(df_day, "Fiber_gday", res_fiber_gday)
+row_fiber_gday <- .build_row_diet(df_diet, "Fiber_gday", res_fiber_gday)
+row_perc_fiber <- .build_row_diet(df_diet, "Perc_fiber", res_perc_fiber)
 
-row_calcium_mgday <- .build_row_day(df_day, "Calcium_mgday", res_calcium_mgday)
-row_cholesterol_mgday <- .build_row_day(df_day, "Cholesterol_mgday", res_cholesterol_mgday)
+row_fat_g_1000kcal <- .build_row_diet(df_diet, "fat_g_1000kcal", res_fat_g_1000kcal)
+row_protein_g_1000kcal <- .build_row_diet(df_diet, "protein_g_1000kcal", res_protein_g_1000kcal)
+row_CH_g_1000kcal <- .build_row_diet(df_diet, "CH_g_1000kcal", res_CH_g_1000kcal)
+row_fiber_g_1000kcal <- .build_row_diet(df_diet, "fiber_g_1000kcal", res_fiber_g_1000kcal)
 
-row_fat_g_1000kcal <- .build_row_day(df_day, "fat_g_1000kcal", res_fat_g_1000kcal)
-row_protein_g_1000kcal <- .build_row_day(df_day, "protein_g_1000kcal", res_protein_g_1000kcal)
-row_CH_g_1000kcal <- .build_row_day(df_day, "CH_g_1000kcal", res_CH_g_1000kcal)
-row_fiber_g_1000kcal <- .build_row_day(df_day, "fiber_g_1000kcal", res_fiber_g_1000kcal)
+row_calcium_mgday <- .build_row_diet(df_diet, "Calcium_mgday", res_calcium_mgday)
+row_cholesterol_mgday <- .build_row_diet(df_diet, "Cholesterol_mgday", res_cholesterol_mgday)
+row_calcium_mg_1000kcal <- .build_row_diet(df_diet, "Calcium_mg_1000kcal", res_calcium_mg_1000kcal)
+row_cholesterol_mg_1000kcal <- .build_row_diet(df_diet, "Cholesterol_mg_1000kcal", res_cholesterol_mg_1000kcal)
 
-row_calcium_mg_1000kcal <- .build_row_day(df_day, "Calcium_mg_1000kcal", res_calcium_mg_1000kcal)
-row_cholesterol_mg_1000kcal <- .build_row_day(df_day, "Cholesterol_mg_1000kcal", res_cholesterol_mg_1000kcal)
+row_vitaminA <- .build_row_diet(df_diet, "VitaminA_ugdL", res_vitaminA)
+row_vitaminD <- .build_row_diet(df_diet, "VitaminD_ngmL", res_vitaminD)
+row_vitaminE <- .build_row_diet(df_diet, "VitaminE_ugdL", res_vitaminE)
 
-day_stats <- dplyr::bind_rows(row_ingestion_kcalday,row_fat_gday,
-                              #row_perc_fat, 
-                              row_protein_gday, #row_perc_protein,
-                              row_CH_gday, #row_perc_CH,
-                              row_fiber_gday, row_calcium_mgday,
-                              row_cholesterol_mgday, row_fat_g_1000kcal,
-                              row_protein_g_1000kcal, row_CH_g_1000kcal,
-                              row_fiber_g_1000kcal, row_calcium_mg_1000kcal,
-                              row_cholesterol_mg_1000kcal)
+diet_stats <- dplyr::bind_rows(row_ingestion_kcalday, row_BMR_kcal,
+                               row_TDEE_kcal, row_energy_adequacy, row_protein_kg,
+                               row_fat_gday, row_perc_fat,
+                               row_protein_gday, row_perc_protein,
+                               row_CH_gday, row_perc_CH,
+                               row_fiber_gday, row_perc_fiber,
+                               row_fat_g_1000kcal,
+                               row_protein_g_1000kcal, row_CH_g_1000kcal,
+                               row_fiber_g_1000kcal, row_calcium_mgday,
+                               row_cholesterol_mgday, row_calcium_mg_1000kcal,
+                               row_cholesterol_mg_1000kcal, row_vitaminA,
+                               row_vitaminD, row_vitaminE)
 
 day_stats$p_fdr <- p.adjust(day_stats$p_value, method = "BH")
 
@@ -5037,9 +5103,9 @@ auto_paired_test_vits_safe <- function(df,
 res_vitA <- auto_paired_test_vits(df_vits, value_col = "VitaminA_ugdL")
 ```
 
-#### VitaminD_ngdL
+#### VitaminD_ngmL
 ```{r Execute stats function vits, echo=TRUE, results='show', message=FALSE, warning=FALSE}
-res_vitD <- auto_paired_test_vits(df_vits, value_col = "VitaminD_ngdL")
+res_vitD <- auto_paired_test_vits(df_vits, value_col = "VitaminD_ngmL")
 ```
 
 #### VitaminE_ugdL
@@ -5054,7 +5120,7 @@ p_vitA <- polish_panel_plot(
 )
 
 p_vitD <- polish_panel_plot(
-  make_paired_plot(df_vits, "VitaminD_ngdL", res_vitD, "Vitamin D (ng/dL)", "VitaminD_ngdL.svg")
+  make_paired_plot(df_vits, "VitaminD_ngmL", res_vitD, "Vitamin D (ng/dL)", "VitaminD_ngmL.svg")
 )
 
 p_vitE <- polish_panel_plot(
@@ -5134,7 +5200,7 @@ ggsave(here("results","serum_vitamins_panel.svg"),
 }
 
 row_vitA <- .build_row_trans(df_vits, "VitaminA_ugdL", res_vitA)
-row_vitD <- .build_row_trans(df_vits, "VitaminD_ngdL", res_vitD)
+row_vitD <- .build_row_trans(df_vits, "VitaminD_ngmL", res_vitD)
 row_vitE <- .build_row_trans(df_vits, "VitaminE_ugdL", res_vitE)
 
 vits_stats <- dplyr::bind_rows(row_vitA, row_vitD, row_vitE)
@@ -5180,18 +5246,27 @@ clinical_tests <- list(
     UI_L_kg_day = res_lip
   ),
   `Anthropometry` = list(
+    Weight = res_weight_kg,
     SD_z_score_weight_2010 = res_z_wt,
+    Height = res_height_cm,
     SD_z_score_height_2010 = res_z_ht,
+    BMI = res_bmi_kgm2,
     SD_z_score_BMI_Carrascosa2010 = res_z_bmi
   ),
   `Body composition` = list(
     fat_mass_perc = res_fatmass,
-    lean_mass_perc = res_leanmass,
+    fat_mass = res_fatmass_kg,
     fat_mass_index_kgm2 = res_fatmassindex,
+    lean_mass_perc = res_leanmass,
+    total_lean_mass = res_leanmass_kg,
+    lean_mass_index_kgm2 = res_leanmassindex,
     total_body_water_perc = res_totalbodywater
   ),
   `3-day dietary record` = list(
     Ingestion_kcalday = res_ingestion_kcalday,
+    TDEE_kcal = res_TDEE_kcal,
+    energy_adequacy_perc = res_energy_adequacy,
+    protein_g_kg_day = res_protein_kg,
     Fat_gday = res_fat_gday,
     Protein_gday = res_protein_gday,
     CH_gday = res_CH_gday,
@@ -5215,7 +5290,7 @@ clinical_tests <- list(
   ),
   `Serum vitamins` = list(
     VitaminA_ugdL = res_vitA,
-    VitaminD_ngdL = res_vitD,
+    VitaminD_ngmL = res_vitD,
     VitaminE_ugdL = res_vitE
   )
 )
@@ -5486,6 +5561,228 @@ res_cor_main <- purrr::map_dfr(vars_x_main, \(v) {
 res_cor_main
 
 readr::write_excel_csv(res_cor_main, here("results", "spearman_screening_BMIz_vs_fat_deltas_FDR.csv"))
+```
+
+#### Data preparation for Spearman correlation analysis
+```{r Data preparation, echo=TRUE, results='show', message=FALSE, warning=FALSE}
+df_cor_fat <- delta_all %>%
+  dplyr::select(
+    PatientID,
+    fat_g_1000kcal_delta,
+    SD_z_score_BMI_Carrascosa2010_delta
+  ) %>%
+  dplyr::filter(stats::complete.cases(.))
+
+# Number of participants with complete paired data
+dplyr::n_distinct(df_cor_fat$PatientID)
+```
+
+#### Bootstrap 95% CI for Spearman correlation
+```{r Bootstrap 95perc CI for Spearman correlation, echo=TRUE, results='show', message=FALSE, warning=FALSE}
+set.seed(123)
+
+boot_spearman <- boot::boot(
+  data = df_cor_fat,
+  statistic = function(data, indices) {
+    d <- data[indices, ]
+
+    cor(
+      d$fat_g_1000kcal_delta,
+      d$SD_z_score_BMI_Carrascosa2010_delta,
+      method = "spearman"
+    )
+  },
+  R = 10000
+)
+
+# Bootstrap 95% confidence interval (BCa)
+boot_ci <- boot::boot.ci(
+  boot_spearman,
+  conf = 0.95,
+  type = "bca"
+)
+
+boot_ci
+```
+
+##### Scatterplot BMIz vs fat density
+```{r Scatterplot BMIz vs fat density, echo=TRUE, results='show', message=FALSE, warning=FALSE}
+p_scatter_fat <- ggplot(
+  df_cor_fat,
+  aes(
+    x = fat_g_1000kcal_delta,
+    y = SD_z_score_BMI_Carrascosa2010_delta
+  )
+) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "grey70") +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "grey70") +
+  geom_point(size = 3.5, color = "#264653") +
+  theme_classic(base_size = 12) +
+  labs(
+    title = sprintf(
+      "Spearman \u03C1 = %.2f; n = %d",
+      cor(df_cor_fat$fat_g_1000kcal_delta,
+          df_cor_fat$SD_z_score_BMI_Carrascosa2010_delta,
+          method = "spearman"),
+      dplyr::n_distinct(df_cor_fat$PatientID)
+    ),
+    subtitle = sprintf(
+      "95%% CI [%.2f, %.2f]",
+      boot_ci$bca[4],
+      boot_ci$bca[5]
+    ),
+    x = expression(Delta~"Fat density (g/1000 kcal)"),
+    y = expression(Delta~"BMI z-score")
+  ) +
+  theme(
+    plot.title = element_text(hjust = 0.5, size = 12),
+    plot.subtitle = element_text(hjust = 0.5, size = 12)
+  )
+
+p_scatter_fat
+
+ggsave(here("results", "scatterplot_BMIz_fat_density.svg"), plot = p_scatter_fat,
+       width = 5, height = 4, units = "in")
+```
+
+#### Leave-one-out sensitivity analysis
+```{r Leave-one-out sensitivity analysis, echo=TRUE, results='show', message=FALSE, warning=FALSE}
+rho_full <- cor(
+  df_cor_fat$fat_g_1000kcal_delta,
+  df_cor_fat$SD_z_score_BMI_Carrascosa2010_delta,
+  method = "spearman"
+)
+
+loo_results <- purrr::map_dfr(unique(df_cor_fat$PatientID), function(id) {
+
+  df_loo <- df_cor_fat %>%
+    dplyr::filter(PatientID != id)
+
+  ct <- cor.test(
+    df_loo$fat_g_1000kcal_delta,
+    df_loo$SD_z_score_BMI_Carrascosa2010_delta,
+    method = "spearman",
+    exact = FALSE
+  )
+
+  tibble::tibble(
+    excluded_patient = id,
+    n = nrow(df_loo),
+    rho = unname(ct$estimate),
+    p_value = ct$p.value
+  )
+})
+
+print(loo_results, n = Inf)
+
+# Range of Spearman correlation coefficients
+range(loo_results$rho)
+
+# Save results
+readr::write_excel_csv(
+  loo_results,
+  here("results", "leave_one_out_BMIz_fat_density.csv")
+)
+```
+
+##### Plot leave-one-out sensitivity analysis
+```{r Plot leave-one-out sensitivity analysis, echo=TRUE, results='show', message=FALSE, warning=FALSE}
+loo_plot_df <- loo_results %>%
+  dplyr::mutate(
+    sig_code = dplyr::case_when(
+      p_value < 0.001 ~ "***",
+      p_value < 0.01  ~ "**",
+      p_value < 0.05  ~ "*",
+      TRUE ~ ""
+    ),
+    rho_label = paste0(
+      sprintf("%.3f", rho),
+      ifelse(sig_code == "", "", paste0(" (", sig_code, ")"))
+    ),
+    excluded_patient = factor(excluded_patient, levels = rev(excluded_patient))
+  )
+
+n_patients <- nrow(loo_plot_df)
+
+p_loo_fat <- ggplot(
+  loo_plot_df,
+  aes(x = rho, y = excluded_patient)
+) +
+  # horizontal guide lines (only across plotting area)
+  geom_segment(
+    aes(yend = excluded_patient),
+    x = -1.00,
+    xend = -0.80,
+    color = "grey90",
+    linewidth = 0.6
+  ) +
+  # original full-sample rho
+  geom_vline(
+    xintercept = rho_full,
+    linetype = "dashed",
+    color = "#D08B45",
+    linewidth = 0.8
+  ) +
+  # leave-one-out points
+  geom_point(size = 3.5, color = "#264653") +
+  # right-side rho labels
+  geom_text(
+    aes(label = rho_label),
+    x = -0.788,
+    hjust = 0,
+    size = 3.8
+  ) +
+  # header above the right-side rho column
+  annotate(
+    "text",
+    x = -0.788,
+    y = n_patients + 0.65,
+    label = "\u03C1 (significance)",
+    hjust = 0,
+    size = 4
+  ) +
+  scale_x_continuous(
+    breaks = seq(-1.00, -0.80, by = 0.05),
+    limits = c(-1.00, -0.80)
+  ) +
+  coord_cartesian(clip = "off") +
+  theme_classic(base_size = 12) +
+  labs(
+    x = expression("Spearman "*rho),
+    y = "Participant omitted",
+    title = "Correlations after omitting each participant individually"
+  ) +
+  theme(
+    plot.title = element_text(hjust = 0, size = 11),
+    axis.ticks.y = element_blank(),
+    panel.grid = element_blank(),
+    plot.margin = margin(10, 110, 10, 10),
+    axis.line.y = element_line(color = "black"),
+    axis.line.x = element_line(color = "black")
+  )
+
+p_loo_fat
+
+ggsave(here("results", "leave_one_out_BMIz_fat_density.svg"), plot = p_loo_fat,
+       width = 5, height = 4, units = "in")
+```
+
+###### Panels
+```{r Panels, echo=TRUE, results='show', message=FALSE, warning=FALSE}
+panel_BMIz_fat_spearman_v <- (p_scatter_fat) / (p_loo_fat) +
+  plot_layout(guides = "collect") & theme(legend.position = "bottom")
+
+panel_BMIz_fat_spearman_v <- panel_BMIz_fat_spearman_v + plot_annotation(tag_levels = "A")
+
+ggsave(here("results","panel_BMIz_fat_spearman_vertical.svg"), panel_BMIz_fat_spearman_v, width = 6, height = 8, bg = "white")
+
+
+panel_BMIz_fat_spearman_h <- (p_scatter_fat | p_loo_fat) +
+  plot_layout(guides = "collect") & theme(legend.position = "bottom")
+
+panel_BMIz_fat_spearman_h <- panel_BMIz_fat_spearman_h + plot_annotation(tag_levels = "A")
+
+ggsave(here("results","panel_BMIz_fat_spearman_horizontal.svg"), panel_BMIz_fat_spearman_h, width = 10, height = 4.5, bg = "white")
 ```
 
 #### Heatmap delta fat
