@@ -2886,7 +2886,7 @@ df_day %>%
 
 ### Energy adequacy and weight-adjusted protein intake
 ```{r Energy and protein adequacy, echo=TRUE, results='show', message=FALSE, warning=FALSE}
-df_diet <- df_diet %>%
+df_day <- df_day %>%
   dplyr::left_join(
     df_z %>% dplyr::select(PatientID, Time, Weight),
     by = c("PatientID", "Time")
@@ -2904,7 +2904,7 @@ df_diet <- df_diet %>%
     )
   )
 
-df_diet %>%
+df_day %>%
   dplyr::select(
     PatientID, Time, Weight,
     Ingestion_kcalday, TDEE_kcal,
