@@ -6297,6 +6297,221 @@ delta_abs_up %>%
   dplyr::arrange(CFA_delta)
 ```
 
+#### Absorption correlations in all participants
+```{r Absorption correlations in all participants, echo=TRUE, results='show', message=FALSE, warning=FALSE}
+vars_abs_all <- c(
+  "CFA_delta",
+  "fecal_fat_delta",
+  "Elastase_delta",
+  "Ingestion_kcalday_delta"
+)
+
+res_cor_abs_all <- purrr::map_dfr(vars_abs_all, function(v) {
+
+  tmp <- delta_abs2 %>%
+    dplyr::select(
+      SD_z_score_BMI_Carrascosa2010_delta,
+      dplyr::all_of(v)
+    ) %>%
+    dplyr::filter(stats::complete.cases(.))
+
+  ct <- cor.test(
+    tmp[[1]],
+    tmp[[2]],
+    method = "spearman",
+    exact = FALSE
+  )
+
+  tibble::tibble(
+    variable = v,
+    n = nrow(tmp),
+    rho = unname(ct$estimate),
+    p_value = ct$p.value
+  )
+}) %>%
+  dplyr::mutate(
+    p_fdr = p.adjust(p_value, method = "fdr")
+  ) %>%
+  dplyr::arrange(p_fdr)
+
+print(res_cor_abs_all, n = Inf)
+
+readr::write_excel_csv(res_cor_abs_all,
+  here("results", "spearman_absorption_all_participants_FDR.csv")
+)
+```
+
+##### Heatmap absorption correlations in all participants
+```{r Heatmap Spearman absorption all participants, echo=TRUE, results='show', message=FALSE, warning=FALSE}
+# HEATMAP Spearman + FDR ALL participants with paired absorption data (N=6)
+
+cat("\nCHECK heatmap all participants n =", nrow(delta_abs2), "\n")
+
+vars_heat_abs_all <- c(
+  "CFA_delta",
+  "fecal_fat_delta",
+  "Elastase_delta",
+  "Ingestion_kcalday_delta",
+  "SD_z_score_BMI_Carrascosa2010_delta"
+)
+
+dfh_abs_all <- delta_abs2 %>%
+  dplyr::select(dplyr::all_of(vars_heat_abs_all))
+
+# Spearman rho matrix
+rho_mat_abs_all <- cor(
+  dfh_abs_all,
+  method = "spearman",
+  use = "pairwise.complete.obs"
+)
+
+# P-value matrix (n=6, min_n=6)
+min_n_abs_all <- 6
+
+p_mat_abs_all <- matrix(
+  NA_real_,
+  nrow = ncol(dfh_abs_all),
+  ncol = ncol(dfh_abs_all),
+  dimnames = list(colnames(dfh_abs_all), colnames(dfh_abs_all))
+)
+
+for (r in seq_len(ncol(dfh_abs_all))) {
+  for (c in seq_len(ncol(dfh_abs_all))) {
+    x <- dfh_abs_all[[r]]
+    y <- dfh_abs_all[[c]]
+    ok <- complete.cases(x, y)
+
+    if (sum(ok) >= min_n_abs_all) {
+      p_mat_abs_all[r, c] <- suppressWarnings(
+        cor.test(
+          x[ok],
+          y[ok],
+          method = "spearman",
+          exact = FALSE
+        )$p.value
+      )
+    }
+  }
+}
+
+# Long format
+idx_abs_all <- setNames(
+  seq_along(vars_heat_abs_all),
+  vars_heat_abs_all
+)
+
+rho_long_abs_all <- as.data.frame(as.table(rho_mat_abs_all)) %>%
+  dplyr::rename(var_row = Var1, var_col = Var2, rho = Freq)
+
+p_long_abs_all <- as.data.frame(as.table(p_mat_abs_all)) %>%
+  dplyr::rename(var_row = Var1, var_col = Var2, p_raw = Freq)
+
+plot_df_abs_all <- rho_long_abs_all %>%
+  dplyr::left_join(
+    p_long_abs_all,
+    by = c("var_row", "var_col")
+  ) %>%
+  dplyr::mutate(
+    i = idx_abs_all[as.character(var_row)],
+    j = idx_abs_all[as.character(var_col)]
+  ) %>%
+  dplyr::filter(i > j) %>%
+  dplyr::mutate(
+    pair_id = paste0(pmin(i, j), "_", pmax(i, j))
+  )
+
+# GLOBAL FDR across all unique pairs
+p_unique_abs_all <- plot_df_abs_all %>%
+  dplyr::select(pair_id, p_raw) %>%
+  dplyr::distinct() %>%
+  dplyr::filter(!is.na(p_raw)) %>%
+  dplyr::mutate(
+    p_fdr = p.adjust(p_raw, method = "fdr")
+  ) %>%
+  dplyr::select(pair_id, p_fdr)
+
+plot_df_abs_all <- plot_df_abs_all %>%
+  dplyr::left_join(p_unique_abs_all, by = "pair_id") %>%
+  dplyr::mutate(
+    sig = dplyr::case_when(
+      is.na(p_fdr) ~ "",
+      p_fdr < 0.001 ~ "***",
+      p_fdr < 0.01  ~ "**",
+      p_fdr < 0.05  ~ "*",
+      TRUE ~ ""
+    ),
+    label = paste0(sprintf("%.2f", rho), sig),
+    var_col = factor(var_col, levels = vars_heat_abs_all),
+    var_row = factor(var_row, levels = rev(vars_heat_abs_all))
+  )
+
+# Plot heatmap
+p_heat_abs_all <- ggplot(
+  plot_df_abs_all,
+  aes(x = var_col, y = var_row, fill = rho)
+) +
+  geom_tile(width = 1, height = 1) +
+  geom_text(aes(label = label), size = 3) +
+  scale_fill_gradient2(
+    low = "#2C7BB6",
+    mid = "grey95",
+    high = "#D7191C",
+    midpoint = 0,
+    limits = c(-1, 1),
+    name = "Spearman ρ"
+  ) +
+  coord_fixed() +
+  theme_minimal(base_size = 12) +
+  theme(
+    panel.grid = element_blank(),
+    axis.title = element_blank(),
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    plot.title = element_text(hjust = 0.5)
+  ) +
+  labs(
+    title = "Absorption-related correlations (ΔT12–T0)"
+  )
+
+p_heat_abs_all
+
+# Save heatmap
+ggsave(
+  here("results", "heatmap_spearman_absorption_all_participants.svg"),
+  plot = p_heat_abs_all,
+  device = "svg",
+  width = 9,
+  height = 7,
+  units = "in"
+)
+
+# Pairs table (rho + p_raw + p_fdr)
+tab_pairs_abs_all <- plot_df_abs_all %>%
+  dplyr::select(var_row, var_col, rho, p_raw, p_fdr) %>%
+  dplyr::arrange(
+    dplyr::if_else(is.na(p_fdr), Inf, p_fdr)
+  )
+
+print(tab_pairs_abs_all, n = Inf)
+
+# Only significant correlations after FDR adjustment
+tab_pairs_abs_all_sig <- tab_pairs_abs_all %>%
+  dplyr::filter(!is.na(p_fdr) & p_fdr < 0.05)
+
+cat("\nPairs with p_fdr < 0.05:\n")
+
+print(tab_pairs_abs_all_sig, n = Inf)
+
+# Save CSV files
+readr::write_excel_csv(
+  tab_pairs_abs_all,
+  here("results", "heatmap_pairs_spearman_absorption_all_participants_allpairs_FDR.csv")
+)
+
+readr::write_excel_csv(
+  tab_pairs_abs_all_sig,
+  here("results", "heatmap_pairs_spearman_absorption_all_participants_FDRsig.csv")
+)
+```
 
 ##### PANEL HEATMAPS
 ```{r Panel plot heatmaps, echo=TRUE, results='show', message=FALSE, warning=FALSE}
