@@ -2884,6 +2884,36 @@ df_day %>%
   print(n = 25)
 ```
 
+### Energy adequacy and weight-adjusted protein intake
+```{r Energy and protein adequacy, echo=TRUE, results='show', message=FALSE, warning=FALSE}
+df_diet <- df_diet %>%
+  dplyr::left_join(
+    df_z %>% dplyr::select(PatientID, Time, Weight),
+    by = c("PatientID", "Time")
+  ) %>%
+  dplyr::mutate(
+    energy_adequacy_perc = dplyr::if_else(
+      TDEE_kcal > 0,
+      (Ingestion_kcalday / TDEE_kcal) * 100,
+      NA_real_
+    ),
+    protein_g_kg_day = dplyr::if_else(
+      Weight > 0,
+      Protein_gday / Weight,
+      NA_real_
+    )
+  )
+
+df_diet %>%
+  dplyr::select(
+    PatientID, Time, Weight,
+    Ingestion_kcalday, TDEE_kcal,
+    energy_adequacy_perc,
+    Protein_gday, protein_g_kg_day
+  ) %>%
+  print(n = Inf)
+```
+
 ### Filter data by time
 ```{r Filter data by time day, echo=TRUE, results='hide', message=FALSE, warning=FALSE}
 data_day_T0 <- subset(df_day, Time == "T0")
