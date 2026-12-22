@@ -10,7 +10,7 @@ The study integrates dietary intake, anthropometry, body composition, pancreatic
 
 ## Cohort & sampling
 
-This prospective longitudinal study includes **9 clinically stable children and adolescents with CF**, aged 7–17 years, with complete paired 3-day dietary records and bioimpedance measurements at baseline (T0) and after 12 months of ETI treatment (T12).
+This prospective longitudinal study includes **9 clinically stable children and adolescents with CF**, aged 6–17 years, with complete paired 3-day dietary records and bioimpedance measurements at baseline (T0) and after 12 months of ETI treatment (T12).
 
 The subgroup included both participants who were CFTR modulator-naïve and participants previously treated with other CFTR modulators before ETI initiation.
 
