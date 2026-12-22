@@ -2735,11 +2735,6 @@ res_fatmassindex <- auto_paired_test_bio(df_bio, value_col = "fat_mass_index_kgm
 res_leanmassindex <- auto_paired_test_bio(df_bio, value_col = "lean_mass_index_kgm2")
 ```
 
-#### Phase angle
-```{r Execute stats function bio, echo=TRUE, results='show', message=FALSE, warning=FALSE}
-res_phaseangle <- auto_paired_test_bio(df_bio, value_col = "phase_angle")
-```
-
 #### Body cell mass percentage
 ```{r Execute stats function bio, echo=TRUE, results='show', message=FALSE, warning=FALSE}
 res_bodycellmass <- auto_paired_test_bio(df_bio, value_col = "body_cell_mass_perc")
@@ -2762,10 +2757,6 @@ p_lean_mass_perc <- polish_panel_plot(
 
 p_fat_mass_index <- polish_panel_plot(
   make_paired_plot(df_bio, "fat_mass_index_kgm2", res_fatmassindex, "Fat mass index (kg/m²)", "bio_fat_mass_index_kgm2.svg")
-)
-
-p_phase_angle <- polish_panel_plot(
-  make_paired_plot(df_bio, "phase_angle", res_phaseangle, "Phase angle (°)", "bio_phase_angle.svg")
 )
 
 p_body_cell_mass <- polish_panel_plot(
@@ -2852,7 +2843,6 @@ row_leanmass <- .build_row_bio(df_bio, "lean_mass_perc", res_leanmass)
 row_leanmass_kg <- .build_row_bio(df_bio, "total_lean_mass", res_leanmass_kg)
 row_fatmassindex <- .build_row_bio(df_bio, "fat_mass_index_kgm2", res_fatmassindex)
 row_leanmassindex <- .build_row_bio(df_bio, "lean_mass_index_kgm2", res_leanmassindex)
-row_phaseangle <- .build_row_bio(df_bio, "phase_angle", res_phaseangle)
 row_bodycellmass <- .build_row_bio(df_bio, "body_cell_mass_perc", res_bodycellmass)
 row_totalbodywater <- .build_row_bio(df_bio, "total_body_water_perc", res_totalbodywater)
 
@@ -3426,50 +3416,39 @@ ggsave(here("results", "3day_forest_plus_bubbles.svg"),
   )
 }
 
-row_ingestion_kcalday <- .build_row_diet(df_diet, "Ingestion_kcalday", res_ingestion_kcalday)
-row_BMR_kcal <- .build_row_diet(df_diet, "BMR_kcal", res_BMR_kcal)
-row_TDEE_kcal <- .build_row_diet(df_diet, "TDEE_kcal", res_TDEE_kcal)
-row_energy_adequacy <- .build_row_diet(df_diet, "energy_adequacy_perc", res_energy_adequacy)
-row_protein_kg <- .build_row_diet(df_diet, "protein_g_kg_day", res_protein_kg)
+row_ingestion_kcalday <- .build_row_day(df_day, "Ingestion_kcalday", res_ingestion_kcalday)
 
-row_fat_gday <- .build_row_diet(df_diet, "Fat_gday", res_fat_gday)
-row_perc_fat <- .build_row_diet(df_diet, "Perc_fat", res_perc_fat)
+row_fat_gday <- .build_row_day(df_day, "Fat_gday", res_fat_gday)
+#row_perc_fat <- .build_row_day(df_day, "Perc_fat", res_perc_fat)
 
-row_protein_gday <- .build_row_diet(df_diet, "Protein_gday", res_protein_gday)
-row_perc_protein <- .build_row_diet(df_diet, "Perc_protein", res_perc_protein)
+row_protein_gday <- .build_row_day(df_day, "Protein_gday", res_protein_gday)
+#row_perc_protein <- .build_row_day(df_day, "Perc_protein", res_perc_protein)
 
-row_CH_gday <- .build_row_diet(df_diet, "CH_gday", res_CH_gday)
-row_perc_CH <- .build_row_diet(df_diet, "Perc_CH", res_perc_CH)
+row_CH_gday <- .build_row_day(df_day, "CH_gday", res_CH_gday)
+#row_perc_CH <- .build_row_day(df_day, "Perc_CH", res_perc_CH)
 
-row_fiber_gday <- .build_row_diet(df_diet, "Fiber_gday", res_fiber_gday)
-row_perc_fiber <- .build_row_diet(df_diet, "Perc_fiber", res_perc_fiber)
+row_fiber_gday <- .build_row_day(df_day, "Fiber_gday", res_fiber_gday)
 
-row_fat_g_1000kcal <- .build_row_diet(df_diet, "fat_g_1000kcal", res_fat_g_1000kcal)
-row_protein_g_1000kcal <- .build_row_diet(df_diet, "protein_g_1000kcal", res_protein_g_1000kcal)
-row_CH_g_1000kcal <- .build_row_diet(df_diet, "CH_g_1000kcal", res_CH_g_1000kcal)
-row_fiber_g_1000kcal <- .build_row_diet(df_diet, "fiber_g_1000kcal", res_fiber_g_1000kcal)
+row_calcium_mgday <- .build_row_day(df_day, "Calcium_mgday", res_calcium_mgday)
+row_cholesterol_mgday <- .build_row_day(df_day, "Cholesterol_mgday", res_cholesterol_mgday)
 
-row_calcium_mgday <- .build_row_diet(df_diet, "Calcium_mgday", res_calcium_mgday)
-row_cholesterol_mgday <- .build_row_diet(df_diet, "Cholesterol_mgday", res_cholesterol_mgday)
-row_calcium_mg_1000kcal <- .build_row_diet(df_diet, "Calcium_mg_1000kcal", res_calcium_mg_1000kcal)
-row_cholesterol_mg_1000kcal <- .build_row_diet(df_diet, "Cholesterol_mg_1000kcal", res_cholesterol_mg_1000kcal)
+row_fat_g_1000kcal <- .build_row_day(df_day, "fat_g_1000kcal", res_fat_g_1000kcal)
+row_protein_g_1000kcal <- .build_row_day(df_day, "protein_g_1000kcal", res_protein_g_1000kcal)
+row_CH_g_1000kcal <- .build_row_day(df_day, "CH_g_1000kcal", res_CH_g_1000kcal)
+row_fiber_g_1000kcal <- .build_row_day(df_day, "fiber_g_1000kcal", res_fiber_g_1000kcal)
 
-row_vitaminA <- .build_row_diet(df_diet, "VitaminA_ugdL", res_vitaminA)
-row_vitaminD <- .build_row_diet(df_diet, "VitaminD_ngmL", res_vitaminD)
-row_vitaminE <- .build_row_diet(df_diet, "VitaminE_ugdL", res_vitaminE)
+row_calcium_mg_1000kcal <- .build_row_day(df_day, "Calcium_mg_1000kcal", res_calcium_mg_1000kcal)
+row_cholesterol_mg_1000kcal <- .build_row_day(df_day, "Cholesterol_mg_1000kcal", res_cholesterol_mg_1000kcal)
 
-diet_stats <- dplyr::bind_rows(row_ingestion_kcalday, row_BMR_kcal,
-                               row_TDEE_kcal, row_energy_adequacy, row_protein_kg,
-                               row_fat_gday, row_perc_fat,
-                               row_protein_gday, row_perc_protein,
-                               row_CH_gday, row_perc_CH,
-                               row_fiber_gday, row_perc_fiber,
-                               row_fat_g_1000kcal,
-                               row_protein_g_1000kcal, row_CH_g_1000kcal,
-                               row_fiber_g_1000kcal, row_calcium_mgday,
-                               row_cholesterol_mgday, row_calcium_mg_1000kcal,
-                               row_cholesterol_mg_1000kcal, row_vitaminA,
-                               row_vitaminD, row_vitaminE)
+day_stats <- dplyr::bind_rows(row_ingestion_kcalday,row_fat_gday,
+                              #row_perc_fat, 
+                              row_protein_gday, #row_perc_protein,
+                              row_CH_gday, #row_perc_CH,
+                              row_fiber_gday, row_calcium_mgday,
+                              row_cholesterol_mgday, row_fat_g_1000kcal,
+                              row_protein_g_1000kcal, row_CH_g_1000kcal,
+                              row_fiber_g_1000kcal, row_calcium_mg_1000kcal,
+                              row_cholesterol_mg_1000kcal)
 
 day_stats$p_fdr <- p.adjust(day_stats$p_value, method = "BH")
 
