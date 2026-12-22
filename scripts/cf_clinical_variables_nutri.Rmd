@@ -2553,6 +2553,19 @@ readr::write_excel_csv(z_scores_stats, here("results", "Zscores_pediatrics_stats
 df_bio <- read_delim(here("data", "bioimpedance_nutri_ped.csv"))
 ```
 
+### Calculate lean mass index (kg/m²)
+```{r Calculate LMI, echo=TRUE, results='hide', message=FALSE, warning=FALSE}
+df_bio <- df_bio %>%
+  left_join(
+    df_z %>% select(PatientID, Time, Height),
+    by = c("PatientID", "Time")
+  ) %>%
+  mutate(
+    lean_mass_index_kgm2 =
+      total_lean_mass / (Height / 100)^2
+  )
+```
+
 ### Filter data by time
 ```{r Filter data by time bio, echo=TRUE, results='hide', message=FALSE, warning=FALSE}
 data_bio_T0 <- subset(df_bio, Time == "T0")
@@ -3027,18 +3040,18 @@ res_ingestion_kcalday <- auto_paired_test_day(df_day, value_col = "Ingestion_kca
 
 #### TDEE
 ```{r Execute stats function diet, echo=TRUE, results='show', message=FALSE, warning=FALSE}
-res_TDEE_kcal <- auto_paired_test_diet(df_diet, value_col = "TDEE_kcal")
+res_TDEE_kcal <- auto_paired_test_day(df_day, value_col = "TDEE_kcal")
 ```
 
 #### Energy adequacy and weight-adjusted protein intake
 ```{r Stats energy and protein adequacy, echo=TRUE, results='show', message=FALSE, warning=FALSE}
-res_energy_adequacy <- auto_paired_test_diet(
-  df_diet,
+res_energy_adequacy <- auto_paired_test_day(
+  df_day,
   value_col = "energy_adequacy_perc"
 )
 
-res_protein_kg <- auto_paired_test_diet(
-  df_diet,
+res_protein_kg <- auto_paired_test_day(
+  df_day,
   value_col = "protein_g_kg_day"
 )
 ```
@@ -5120,7 +5133,7 @@ p_vitA <- polish_panel_plot(
 )
 
 p_vitD <- polish_panel_plot(
-  make_paired_plot(df_vits, "VitaminD_ngmL", res_vitD, "Vitamin D (ng/dL)", "VitaminD_ngmL.svg")
+  make_paired_plot(df_vits, "VitaminD_ngmL", res_vitD, "Vitamin D (ng/mL)", "VitaminD_ngmL.svg")
 )
 
 p_vitE <- polish_panel_plot(
